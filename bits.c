@@ -232,14 +232,11 @@ int swapNibblePairs(int x) {
  *   Rating: 4
  */
 int secondLowestZeroBit(int x) {
-	int inv = ~x;
-	int first = inv & (~inv + 1);
-	int rest = inv & ~ first;
-	int second = rest & (~rest + 1);
-	int hasFirst = !!first;
-	int mask = ~hasFirst + 1; 
-  return second & mask;
+    int inv = ~x;
+    int t = inv & (inv + ~0);
+    return t & (~t + 1);
 }
+
 // P8
 /*
  * oddParity - return the odd parity bit of x, that is,
@@ -365,7 +362,9 @@ int mul5Sat(int x) {
 
     int ov = ov1 | ov2;
     int mask = ~ov + 1;
-    int sat = (x >> 31) ^ 0x7fffffff;
+
+    int max = ~(1 << 31);
+    int sat = (x >> 31) ^ max;
 
     return (mask & sat) | (~mask & y);
 }
@@ -459,11 +458,11 @@ unsigned floatScaleThreeHalves(unsigned uf) {
     if (newExp >= 255)
         return sign | 0x7f800000;
 
-    return sign | ((unsigned)newExp << 23)
-                | (q & 0x7fffff);
-}
+    unsigned expOut = newExp;
 
-    
+    return sign | (expOut << 23) | (q & 0x7fffff);
+}
+ 
 // P16
 /* 
  * floatRoundEven - round the floating-point value represented by uf to the
@@ -561,10 +560,10 @@ unsigned float_i2f(int x) {
         sig = q;
     }
 
-    return sign | ((unsigned)(h + 127) << 23)
-                | (sig & 0x7fffff);
-}
+    unsigned exp = h + 127;
 
+    return sign | (exp << 23) | (sig & 0x7fffff);
+}
 
 // P18
 /*
